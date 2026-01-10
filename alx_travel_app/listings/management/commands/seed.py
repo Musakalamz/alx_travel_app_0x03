@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 from django.db import transaction
-from listings.models import Listing
+from alx_travel_app.listings.models import Listing
 import random
 
 TITLES = [

@@ -334,6 +334,55 @@ This milestone adds relational models, DRF serializers, and a seeding command.
    - `python manage.py migrate`
 2. Seed sample listings:
    - `python manage.py seed` or `python manage.py seed --count 25`
+
+## Milestone 5: Background Jobs for Email Notifications
+
+This milestone integrates Celery with RabbitMQ to send booking confirmation emails in the background.
+
+### Configuration
+
+- Set Celery and email environment variables in `.env`:
+  - `CELERY_BROKER_URL=pyamqp://guest@localhost//`
+  - `CELERY_RESULT_BACKEND=rpc://`
+  - `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` (or console backend for local)
+  - `EMAIL_HOST=smtp.example.com`
+  - `EMAIL_PORT=587`
+  - `EMAIL_USE_TLS=True`
+  - `EMAIL_HOST_USER=your-smtp-username`
+  - `EMAIL_HOST_PASSWORD=your-smtp-password`
+  - `DEFAULT_FROM_EMAIL=noreply@alxtravelapp.local`
+  - `ADMIN_EMAIL=admin@alxtravelapp.local`
+  - Optional for local testing without RabbitMQ: `CELERY_TASK_ALWAYS_EAGER=True`
+
+### Run Services
+
+- Start RabbitMQ
+  - Ensure RabbitMQ is installed and running locally.
+- Start Celery worker
+
+```bash
+celery -A alx_travel_app worker -l info
+```
+
+- Run Django server
+
+```bash
+python manage.py runserver
+```
+
+### Trigger Background Email
+
+- Create a booking via API:
+  - `POST http://localhost:8000/api/bookings/`
+  - Body fields: `listing`, `check_in`, `check_out`, `guests`
+- On successful creation, a Celery task sends a confirmation email to the booking user’s email. If user email is missing, it sends to `ADMIN_EMAIL`.
+
+### Files Updated
+
+- `alx_travel_app/settings.py`: Celery and SMTP configuration
+- `listings/tasks.py`: Shared task for sending booking confirmation emails
+- `listings/views.py`: Triggers background task on booking creation
+
 3. Swagger docs:
    - `http://localhost:8000/swagger/`
 

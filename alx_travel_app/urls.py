@@ -25,7 +25,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     
     # API endpoints
-    path('api/', include('listings.urls')),
+    path('api/', include('alx_travel_app.listings.urls')),
     
     # Swagger/OpenAPI documentation
     path('swagger<format>/', schema_view.without_ui(cache_timeout=0), name='schema-json'),

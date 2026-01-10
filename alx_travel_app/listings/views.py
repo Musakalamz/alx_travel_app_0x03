@@ -5,6 +5,7 @@ from rest_framework.viewsets import ModelViewSet
 from .models import Listing, Booking
 from .serializers import ListingSerializer, BookingSerializer
 from drf_yasg.utils import swagger_auto_schema
+from .tasks import send_booking_confirmation_email
 
 @swagger_auto_schema(
     method='get',
@@ -25,3 +26,6 @@ class ListingViewSet(ModelViewSet):
 class BookingViewSet(ModelViewSet):
     queryset = Booking.objects.select_related("listing").all()
     serializer_class = BookingSerializer
+    def perform_create(self, serializer):
+        booking = serializer.save()
+        send_booking_confirmation_email.delay(booking.id)
